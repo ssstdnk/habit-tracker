@@ -1,0 +1,54 @@
+{
+  "slug": "_scaffold",
+  "source": "docs/architecture-map.md (mode: greenfield-bootstrap, reflects 801ffb9)",
+  "preconditions": [
+    "uv installed (it can install Python 3.14 itself via `uv python install 3.14`); not present on the owner's machine as of 2026-12-18"
+  ],
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the uv project, layered package and composition-root entry point",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "`uv sync` succeeds; `uv run python -m habit_tracker --check` imports all layers, loads settings from env/.env and exits 0 without contacting Telegram; domain/app/infra/bot packages exist with domain/errors.py (HabitTrackerError), app/clock.py (Clock protocol), infra/settings.py (pydantic-settings: BOT_TOKEN, DATABASE_URL, LOG_LEVEL), bot/middleware.py (error middleware); .env.example committed; .env and data/ gitignored",
+      "files_hint": ["pyproject.toml", ".python-version", "src/habit_tracker/__main__.py", "src/habit_tracker/domain/", "src/habit_tracker/app/", "src/habit_tracker/infra/", "src/habit_tracker/bot/", ".env.example", ".gitignore"]
+    },
+    {
+      "id": "S2",
+      "title": "Wire pytest + pytest-asyncio, ruff and mypy, with a skeleton smoke test",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`uv run pytest` runs green including tests/test_smoke.py (app wiring builds with a fake bot token and a temp SQLite URL); tests/unit/ and tests/integration/ exist; `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy src` (strict) pass",
+      "files_hint": ["pyproject.toml", "tests/test_smoke.py", "tests/unit/", "tests/integration/", "tests/conftest.py"]
+    },
+    {
+      "id": "S3",
+      "title": "Set up async SQLAlchemy engine/session and Alembic with an initial empty migration",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`uv run alembic upgrade head` then `uv run alembic downgrade base` both succeed against a temp SQLite file; migrations/versions/0001_initial.py exists (empty upgrade/downgrade, render_as_batch enabled for SQLite); infra/db/ holds the engine/session factory and an empty models module; an integration test applies and reverts migrations",
+      "files_hint": ["alembic.ini", "migrations/env.py", "migrations/versions/0001_initial.py", "src/habit_tracker/infra/db/", "tests/integration/test_migrations.py"]
+    },
+    {
+      "id": "S4",
+      "title": "Add the GitHub Actions CI workflow (ruff, mypy, pytest)",
+      "layer": "scaffold",
+      "deps": ["S2", "S3"],
+      "acs": [],
+      "dod": "`.github/workflows/ci.yml` is valid YAML and runs on push/PR: setup-uv, `uv sync`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src`, `uv run pytest`; commands identical to architecture-map machine keys",
+      "files_hint": [".github/workflows/ci.yml"]
+    },
+    {
+      "id": "S5",
+      "title": "Write CLAUDE.md from the foundation conventions",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "CLAUDE.md states the layers and dependency direction, the commands (sync/test/lint/types/migrate/run), ID/time/error/config/test conventions and links docs/architecture-map.md + docs/adr/; nothing contradicts the map",
+      "files_hint": ["CLAUDE.md"]
+    }
+  ]
+}
